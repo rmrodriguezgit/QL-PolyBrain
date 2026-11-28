@@ -41,9 +41,16 @@ EDITABLE = {
     "LAYA_KEEP_ALIVE": ("str", "keep_alive LAYA", "Agente / LAYA", None),
     "AGENT_SYMBOLS": ("str", "Símbolos (coma)", "Agente / LAYA", None),
     "AGENT_INTERVAL_S": ("float", "Intervalo agente (s)", "Agente / LAYA", None),
+    "LOG_RETENTION_DAYS": ("float", "Retención (días)", "Logs cíclicos", None),
+    "LOG_FILE_MAX_MB": ("float", "Tamaño log (MB)", "Logs cíclicos", None),
+    "LOG_BACKUPS": ("float", "Copias de log", "Logs cíclicos", None),
+    "JOURNAL_FILE_MAX_MB": ("float", "Tamaño journal (MB)", "Logs cíclicos", None),
+    "DISK_BUDGET_MB": ("float", "Tope en disco (MB)", "Logs cíclicos", None),
 }
 DEFAULTS = {"LAYA_BACKEND": "ollama", "LAYA_MLX_URL": "http://localhost:8080", "LAYA_KEEP_ALIVE": "10m",
-            "AGENT_SYMBOLS": "BTCUSDT,ETHUSDT,SOLUSDT", "AGENT_INTERVAL_S": "20"}
+            "AGENT_SYMBOLS": "BTCUSDT,ETHUSDT,SOLUSDT", "AGENT_INTERVAL_S": "20",
+            "LOG_RETENTION_DAYS": "14", "LOG_FILE_MAX_MB": "5", "LOG_BACKUPS": "5",
+            "JOURNAL_FILE_MAX_MB": "20", "DISK_BUDGET_MB": "300"}
 
 
 def _settings_value(s: Settings, key: str):
@@ -111,7 +118,17 @@ def _get(url: str, timeout: float = 4) -> dict:
         return json.loads(r.read())
 
 
-def test_llm(engine) -> dict:
+WARM = os.environ.get("LAYA_KEEP_ALIVE", "10m")   # no descargar el modelo que también usa LAYA
+
+
+def _loaded_models(base: str) -> list[str]:
+    try:
+        return [m["name"] for m in _get(base.rstrip("/") + "/api/ps", timeout=2).get("models", [])]
+    except Exception:
+        return []
+
+
+def test_llm(engine, progress=None) -> dict:
     s, t0 = engine.s, time.perf_counter()
     res = {"target": "LLM", "url": s.llm_base_url, "model": s.llm_model, "enabled": s.llm_enabled}
     try:
@@ -119,8 +136,13 @@ def test_llm(engine) -> dict:
         res["server"] = True
         res["models"] = models[:20]
         res["model_installed"] = s.llm_model in models
+        res["model_loaded"] = s.llm_model in _loaded_models(s.llm_base_url)
+        res["server_ms"] = round((time.perf_counter() - t0) * 1000)
+        if progress:
+            progress({**res, "stage": "servidor OK · " + ("modelo en memoria, infiriendo…" if res["model_loaded"]
+                                                         else "cargando modelo en memoria (1ª vez ~10 s)…")})
         if res["model_installed"]:
-            ans = engine.llm.ask("Responde solo: OK /no_think")
+            ans = engine.llm.ask("Responde solo: OK", keep_alive=WARM, max_tokens=8)
             res["reply"] = ans[:120]
             res["ok"] = bool(ans)
         else:
@@ -141,13 +163,17 @@ def _probe_snapshots():
                      ages_s={"book": 1.0, "klines": 1.0})]
 
 
-def test_laya(engine) -> dict:
+def test_laya(engine, progress=None) -> dict:
     from agent.reflex import make_laya
     laya = getattr(getattr(engine, "agent", None), "laya", None) or make_laya(engine.s)
     b = laya.backend
     res = {"target": "LAYA", "backend": b.name,
            "endpoint": getattr(b, "base", None) or getattr(b, "url", None), "model": getattr(b, "model", None)}
     t0 = time.perf_counter()
+    if progress:
+        loaded = res["endpoint"] and res["backend"] == "ollama" and res["model"] in _loaded_models(res["endpoint"])
+        progress({**res, "stage": "modelo en memoria, evaluando…" if loaded or res["backend"] != "ollama"
+                  else "cargando modelo en memoria (1ª vez ~10 s)…"})
     try:
         snaps = _probe_snapshots()
         dec = b.evaluate(snaps)
@@ -256,4 +282,6 @@ def build_report(engine) -> dict:
         todo.append("β HAR por defecto: recalibrar con datos reales (HARModel.fit).")
     todo.append("Ejecución LIVE no implementada (por diseño).")
     rep["missing"] = todo
+    from runtime.logrotate import cleanup
+    rep["logs"] = cleanup()
     return rep

@@ -28,10 +28,13 @@ class LocalLLM:
         except Exception:
             return False
 
-    def ask(self, prompt: str, system: str = "") -> str:
+    def ask(self, prompt: str, system: str = "", keep_alive: str | None = None, max_tokens: int | None = None) -> str:
+        opts = {"temperature": 0.2, "num_ctx": 4096}
+        if max_tokens:
+            opts["num_predict"] = max_tokens
         out = self._post("/api/generate", {
-            "model": self.model, "prompt": prompt, "system": system, "stream": False,
-            "keep_alive": self.keep_alive, "options": {"temperature": 0.2, "num_ctx": 4096},
+            "model": self.model, "prompt": prompt, "system": system, "stream": False, "think": False,
+            "keep_alive": self.keep_alive if keep_alive is None else keep_alive, "options": opts,
         })
         return re.sub(r"<think>.*?</think>", "", out.get("response", ""), flags=re.S).strip()
 

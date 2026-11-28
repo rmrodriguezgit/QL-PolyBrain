@@ -65,27 +65,32 @@ def _trend(closes: list[float]) -> float:
 
 
 def build_report() -> RegimeReport:
+    """Las 9 consultas a fuentes primarias corren en paralelo (E/S de red → hilos)."""
+    from concurrent.futures import ThreadPoolExecutor
     rep = RegimeReport(_now_iso())
     m = rep.metrics
-    m["btc_dominance_pct"] = _safe("dom", SOURCES["coingecko_global"],
-                                   lambda d: d["data"]["market_cap_percentage"]["btc"])
-    m["total_mcap_change_24h_pct"] = _safe("mc", SOURCES["coingecko_global"],
-                                           lambda d: d["data"]["market_cap_change_percentage_24h_usd"])
 
     def stables(d):
         last, prev = d[-1], d[-31]
         a = last["totalCirculatingUSD"]["peggedUSD"]
         b = prev["totalCirculatingUSD"]["peggedUSD"]
         return (a / b - 1) * 100
-    m["stablecoin_supply_30d_pct"] = _safe("st", SOURCES["defillama_stables"], stables)
+    jobs = {
+        "btc_dominance_pct": (SOURCES["coingecko_global"], lambda d: d["data"]["market_cap_percentage"]["btc"]),
+        "total_mcap_change_24h_pct": (SOURCES["coingecko_global"],
+                                      lambda d: d["data"]["market_cap_change_percentage_24h_usd"]),
+        "stablecoin_supply_30d_pct": (SOURCES["defillama_stables"], stables),
+    }
     for sym in ("BTCUSDT", "ETHUSDT"):
         k = sym[:3].lower()
-        m[f"{k}_trend_z_30d"] = _safe(k, SOURCES["binance_klines_1d"].format(sym=sym),
-                                      lambda d: _trend([float(x[4]) for x in d]))
-        m[f"{k}_funding"] = _safe(k, SOURCES["binance_premium"].format(sym=sym),
-                                  lambda d: float(d["lastFundingRate"]))
-        m[f"{k}_open_interest"] = _safe(k, SOURCES["binance_oi"].format(sym=sym),
-                                        lambda d: float(d["openInterest"]))
+        jobs[f"{k}_trend_z_30d"] = (SOURCES["binance_klines_1d"].format(sym=sym),
+                                    lambda d: _trend([float(x[4]) for x in d]))
+        jobs[f"{k}_funding"] = (SOURCES["binance_premium"].format(sym=sym), lambda d: float(d["lastFundingRate"]))
+        jobs[f"{k}_open_interest"] = (SOURCES["binance_oi"].format(sym=sym), lambda d: float(d["openInterest"]))
+    with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="research") as ex:
+        futs = {k: ex.submit(_safe, k, url, fn) for k, (url, fn) in jobs.items()}
+        for k in jobs:
+            m[k] = futs[k].result()
     rep.regime, rep.reasons = classify(m)
     return rep
 

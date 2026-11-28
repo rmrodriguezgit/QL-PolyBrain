@@ -205,8 +205,8 @@ class AgentEngine:
             r["outcome_up"] = mids.get(r["symbol"], r["mid"]) >= r["mid"]
             done.append(r)
         if done:
-            f = ROOT / "journal" / f"decisions-{time.strftime('%Y-%m-%d', time.gmtime(now))}.jsonl"
-            f.parent.mkdir(exist_ok=True)
+            from runtime.logrotate import journal_path
+            f = journal_path(time.strftime('%Y-%m-%d', time.gmtime(now)))
             with f.open("a") as fh:
                 for r in done:
                     fh.write(json.dumps(r, default=float) + "\n")
@@ -215,6 +215,10 @@ class AgentEngine:
         today = time.strftime("%Y-%m-%d", time.gmtime())
         if today != self.day:
             self.day, self.day_start = today, self.acct.equity(mids)
+            from runtime.logrotate import cleanup
+            r = cleanup()
+            if r["removed"]:
+                self.emit("log", msg=f"rotación de logs: {len(r['removed'])} archivos borrados · {r['total_mb']} MB")
 
     def _maybe_nightly(self):
         t = time.gmtime()

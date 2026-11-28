@@ -1,6 +1,6 @@
 [project]
 name = "ql-polybrain"
-version = "0.2.1"
+version = "0.2.2"
 description = "Quant Volatility Stack (HAR + Student-t) para mercados Up/Down de Polymarket"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26"]

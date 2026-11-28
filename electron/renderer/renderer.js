@@ -84,6 +84,7 @@ function renderReport(r) {
     <h3>MÉTRICAS POLYMARKET</h3>${kv(p.metrics)}
     <h3>AGENTES</h3><ul>${r.agents.map((g) => `<li><b>${esc(g.name)}</b> — ${esc(g.role)}${g.backend ? ' · backend ' + esc(g.backend) : ''}${g.model ? ' · ' + esc(g.model) : ''}${g.enabled !== undefined ? (g.enabled ? ' · <span class="ok">ON</span>' : ' · <span class="bad">OFF</span>') : ''}</li>`).join('')}</ul>
     ${a.initialized ? `<h3>ESTADO LAYA</h3>${kv({ último_backend: a.laya_last, latencia_ms: a.laya_latency_ms, errores: a.laya_errors, escalados: a.escalations, kill: a.killed, realizado: a.realized, pendientes: a.pending_outcomes })}` : ''}
+    <h3>LOGS EN DISCO</h3><div class="small">${r.logs.total_mb} MB de ${r.logs.disk_budget_mb} MB · retención ${r.logs.retention_days} días · log ${r.logs.file_max_mb} MB × ${r.logs.backups}</div>
     <h3>REGLAS</h3>${li(r.rules.text)}
     <h3>LÍMITES</h3>${kv(r.rules.risk)}${kv(r.rules.policy)}
   </div>`;
@@ -305,6 +306,8 @@ window.polybrain.onMessage((m) => {
     }
     case 'progress': $('bt-sum').textContent = `backtest ${Math.round(m.value * 100)}%`; break;
     case 'llm': showAI(m.text); break;
+    case 'test_progress':
+      openModal(`PRUEBA · ${m.result.target}`, `<div class="warn">⏳ ${esc(m.result.stage)}</div><pre class="res">${esc(JSON.stringify(m.result, null, 2))}</pre>`); break;
     case 'test_result': renderTest(m.result); log(`prueba ${m.result.target}: ${m.result.ok ? 'OK' : 'FALLO'} (${m.result.latency_ms} ms)`, m.result.ok ? 'up' : 'down'); break;
     case 'settings': renderSettings(m.data); break;
     case 'settings_saved':

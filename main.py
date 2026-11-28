@@ -38,6 +38,13 @@ _out_lock = threading.Lock()
 
 
 def emit(kind: str, **payload):
+    if kind in ("log", "error", "agent_fill", "agent_close", "settlement", "test_result", "settings_saved"):
+        try:
+            from runtime.logrotate import file_logger
+            lvl = {"error": 40, "warn": 30}.get(payload.get("level", "error" if kind == "error" else "info"), 20)
+            file_logger().log(lvl, "%s %s", kind, json.dumps(payload, default=float, ensure_ascii=False)[:2000])
+        except Exception:
+            pass
     with _out_lock:
         sys.stdout.write(json.dumps({"type": kind, "ts": time.time(), **payload}, default=float) + "\n")
         sys.stdout.flush()
@@ -52,7 +59,7 @@ class Engine:
         self.tracker = SettlementTracker()
         self.buf = PriceBuffer(settings.price_buffer_s)
         self.cycles: deque[dict] = deque(maxlen=500)
-        self.io = ThreadPoolExecutor(max_workers=2, thread_name_prefix="io")
+        self.io = ThreadPoolExecutor(max_workers=max(4, settings.workers), thread_name_prefix="io")
         self.llm = LocalLLM(settings.llm_base_url, settings.llm_model, settings.llm_keep_alive)
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
@@ -287,28 +294,57 @@ def handle_agent(engine: Engine, cmd: str, msg: dict):
 CONTROL_CMDS = {"test_llm", "test_laya", "get_settings", "save_settings", "report"}
 
 
+_CTL_POOL: ThreadPoolExecutor | None = None
+
+
+def ctl_pool() -> ThreadPoolExecutor:
+    """Pool propio para la UI: nunca queda en cola detrás del backtest ni del LLM de análisis."""
+    global _CTL_POOL
+    if _CTL_POOL is None:
+        _CTL_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="ctl")
+    return _CTL_POOL
+
+
 def handle_control(engine: Engine, cmd: str, msg: dict):
     from runtime import control as ctl
-    try:
-        if cmd == "test_llm":
-            engine.io.submit(lambda: emit("test_result", result=ctl.test_llm(engine)))
-        elif cmd == "test_laya":
-            engine.io.submit(lambda: emit("test_result", result=ctl.test_laya(engine)))
-        elif cmd == "get_settings":
-            emit("settings", data=ctl.get_settings(engine.s))
-        elif cmd == "save_settings":
-            emit("settings_saved", result=ctl.save_settings(msg.get("values", {})))
-        elif cmd == "report":
-            emit("report", report=ctl.build_report(engine))
-    except Exception as e:
-        emit("log", level="error", msg=f"{cmd}: {e}")
-        if cmd == "save_settings":
-            emit("settings_saved", result={"error": str(e)})
+
+    def run():
+        try:
+            if cmd == "test_llm":
+                emit("test_result", result=ctl.test_llm(engine, lambda r: emit("test_progress", result=r)))
+            elif cmd == "test_laya":
+                emit("test_result", result=ctl.test_laya(engine, lambda r: emit("test_progress", result=r)))
+            elif cmd == "get_settings":
+                emit("settings", data=ctl.get_settings(engine.s))
+            elif cmd == "save_settings":
+                emit("settings_saved", result=ctl.save_settings(msg.get("values", {})))
+            elif cmd == "report":
+                emit("report", report=ctl.build_report(engine))
+        except Exception as e:
+            emit("log", level="error", msg=f"{cmd}: {e}")
+            if cmd == "save_settings":
+                emit("settings_saved", result={"error": str(e)})
+    ctl_pool().submit(run)
 
 
 def ipc_loop(engine: Engine):
     from runtime.control import VERSION
+    from runtime.logrotate import cleanup
+    r = cleanup()
+    emit("log", msg=f"logs: {r['total_mb']} MB en disco · retención {r['retention_days']:.0f} días · tope {r['disk_budget_mb']:.0f} MB"
+         + (f" · {len(r['removed'])} archivos viejos borrados" if r["removed"] else ""))
     emit("ready", settings=engine.s.to_dict(), workers=engine.s.workers, version=VERSION)
+    if engine.s.llm_enabled:
+        # Precarga del modelo en segundo plano: la 1ª prueba/decisión no paga la carga en frío.
+        def warm():
+            from runtime.control import WARM
+            try:
+                if engine.llm.available():
+                    engine.llm.ask("ok", keep_alive=WARM, max_tokens=1)
+                    emit("log", msg=f"modelo {engine.s.llm_model} precargado en memoria")
+            except Exception as e:
+                emit("log", level="warn", msg=f"precarga LLM: {e}")
+        ctl_pool().submit(warm)
     for line in sys.stdin:
         try:
             msg = json.loads(line)

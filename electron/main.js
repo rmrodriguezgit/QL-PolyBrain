@@ -15,7 +15,7 @@ const CANDIDATES = [process.env.POLYBRAIN_PYTHON, 'python3.12', 'python3.13', 'p
 
 function findPython() {
   for (const c of CANDIDATES) {
-    const r = spawnSync(c, ['-c', 'import sys;print(sys.version_info[:2]>=(3,10))'], { encoding: 'utf8' });
+    const r = spawnSync(c, ['-c', 'import sys;print(sys.version_info[:2]>=(3,10))'], { encoding: 'utf8', env: childEnv() });
     if (r.status === 0 && r.stdout.trim() === 'True') return c;
   }
   return null;
@@ -23,8 +23,18 @@ function findPython() {
 
 const send = (msg) => { if (win && !win.isDestroyed()) win.webContents.send('backend', msg); };
 
+// Ruido de macOS: Electron exporta MallocStackLogging* y el Python hijo avisa que no puede
+// desactivarlo. Se elimina del entorno del hijo y, por si acaso, se filtra la línea.
+const NOISE = /MallocStackLogging/;
+function childEnv(extra = {}) {
+  const env = { ...process.env, ...extra };
+  for (const k of Object.keys(env)) if (k.startsWith('MallocStackLogging') || k === 'MallocNanoZone') delete env[k];
+  return env;
+}
+
 function pipeJson(stream, onMsg) {
   readline.createInterface({ input: stream }).on('line', (line) => {
+    if (NOISE.test(line)) return;
     try { onMsg(JSON.parse(line)); } catch { onMsg({ type: 'log', msg: line }); }
   });
 }
@@ -34,7 +44,7 @@ function bootstrap() {
     const py = findPython();
     if (!py) return reject(new Error('No se encontró Python ≥ 3.10'));
     send({ type: 'log', msg: `bootstrap con ${py}` });
-    const p = spawn(py, [path.join(ROOT, 'bootstrap.py')], { cwd: ROOT });
+    const p = spawn(py, [path.join(ROOT, 'bootstrap.py')], { cwd: ROOT, env: childEnv() });
     let venvPy = null;
     pipeJson(p.stdout, (m) => { if (m.type === 'venv') venvPy = m.python; send(m); });
     pipeJson(p.stderr, (m) => send({ type: 'log', level: 'warn', msg: m.msg || JSON.stringify(m) }));
@@ -45,7 +55,7 @@ function bootstrap() {
 function startBackend(py) {
   backend = spawn(py, ['main.py', '--ipc'], {
     cwd: ROOT,
-    env: { ...process.env, PYTHONUNBUFFERED: '1' },
+    env: childEnv({ PYTHONUNBUFFERED: '1' }),
   });
   pipeJson(backend.stdout, send);
   pipeJson(backend.stderr, (m) => send({ type: 'log', level: 'warn', msg: m.msg || JSON.stringify(m) }));

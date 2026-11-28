@@ -1,63 +1,63 @@
 {
-  "generated_at": "2026-11-28T17:14:56Z",
+  "generated_at": "2026-11-28T17:24:55Z",
   "metrics": {
     "btc_dominance_pct": {
-      "value": 57.79345319623922,
+      "value": null,
       "source": "https://api.coingecko.com/api/v3/global",
-      "fetched_at": "2026-11-28T17:14:56Z",
-      "note": ""
+      "fetched_at": "2026-11-28T17:25:25Z",
+      "note": "sin dato: URLError"
     },
     "total_mcap_change_24h_pct": {
-      "value": -3.434093726756678,
+      "value": null,
       "source": "https://api.coingecko.com/api/v3/global",
-      "fetched_at": "2026-11-28T17:14:56Z",
-      "note": ""
+      "fetched_at": "2026-11-28T17:25:25Z",
+      "note": "sin dato: URLError"
     },
     "stablecoin_supply_30d_pct": {
       "value": -5.4314048658616105,
       "source": "https://stablecoins.llama.fi/stablecoincharts/all",
-      "fetched_at": "2026-11-28T17:14:57Z",
+      "fetched_at": "2026-11-28T17:24:56Z",
       "note": ""
     },
     "btc_trend_z_30d": {
-      "value": -1.9550231017847477,
+      "value": -1.9663965985164495,
       "source": "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=60",
-      "fetched_at": "2026-11-28T17:14:57Z",
+      "fetched_at": "2026-11-28T17:24:56Z",
       "note": ""
     },
     "btc_funding": {
-      "value": null,
+      "value": -4.27e-06,
       "source": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
-      "fetched_at": "2026-11-28T17:15:05Z",
-      "note": "sin dato: URLError"
+      "fetched_at": "2026-11-28T17:24:56Z",
+      "note": ""
     },
     "btc_open_interest": {
-      "value": null,
+      "value": 98348.577,
       "source": "https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT",
-      "fetched_at": "2026-11-28T17:15:05Z",
-      "note": "sin dato: URLError"
+      "fetched_at": "2026-11-28T17:24:56Z",
+      "note": ""
     },
     "eth_trend_z_30d": {
-      "value": -1.6219493526132585,
+      "value": -1.6330580498163745,
       "source": "https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=1d&limit=60",
-      "fetched_at": "2026-11-28T17:15:05Z",
+      "fetched_at": "2026-11-28T17:24:56Z",
       "note": ""
     },
     "eth_funding": {
-      "value": null,
+      "value": 3.027e-05,
       "source": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=ETHUSDT",
-      "fetched_at": "2026-11-28T17:15:05Z",
-      "note": "sin dato: URLError"
+      "fetched_at": "2026-11-28T17:24:56Z",
+      "note": ""
     },
     "eth_open_interest": {
-      "value": null,
+      "value": 2414303.793,
       "source": "https://fapi.binance.com/fapi/v1/openInterest?symbol=ETHUSDT",
-      "fetched_at": "2026-11-28T17:15:05Z",
-      "note": "sin dato: URLError"
+      "fetched_at": "2026-11-28T17:24:56Z",
+      "note": ""
     }
   },
   "regime": "trending",
   "reasons": [
-    "tendencia alineada BTC z=-1.96, ETH z=-1.62"
+    "tendencia alineada BTC z=-1.97, ETH z=-1.63"
   ]
 }
