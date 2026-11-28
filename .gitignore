@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+logs/
+electron/node_modules/
+electron/dist/
+.pytest_cache/
+journal/*.jsonl
+.DS_Store
+.claude/settings.local.json

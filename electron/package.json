@@ -1,0 +1,12 @@
+{
+  "name": "ql-polybrain-desktop",
+  "version": "0.2.0",
+  "description": "Shell Electron para QL-PolyBrain",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>QL-PolyBrain · Quant Trading System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="logo">Q</span><div><b>QUANT // TRADING SYSTEM</b><small>QL-POLYBRAIN · CEREBRO + LAYA · <span id="ver">v…</span></small></div></div>
+  <div class="tick" id="tk-eq"><small>EQUITY</small><b>—</b></div>
+  <div class="tick" id="tk-pnl"><small>PNL REAL.</small><b>—</b></div>
+  <div class="tick" id="tk-dd"><small>DRAWDOWN</small><b>—</b></div>
+  <div class="tick" id="tk-lat"><small>LAYA ms</small><b>—</b></div>
+  <div class="tick" id="tk-be"><small>BACKEND</small><b>—</b></div>
+  <div class="tick" id="tk-reg"><small>RÉGIMEN</small><b>—</b></div>
+  <div class="spacer"></div>
+  <span class="pill" id="mode">PAPER</span>
+  <span class="clock" id="clock">--:--:-- CDMX</span>
+</header>
+
+<nav id="bar">
+  <button id="a-start" class="go">▶ AGENTE</button>
+  <button id="a-stop">■ PARAR</button>
+  <button id="kill" class="danger">⏻ KILL SWITCH</button>
+  <button id="rearm">REARMAR</button>
+  <span class="sep"></span>
+  <button id="research">INVESTIGAR RÉGIMEN</button>
+  <button id="review">REVISIÓN NOCTURNA</button>
+  <span class="sep"></span>
+  <button id="pm-start">POLYMARKET ▶</button>
+  <button id="pm-stop">■</button>
+  <button id="bt">BACKTEST</button>
+  <button id="ai">LLM ANALIZA</button>
+  <span class="sep"></span>
+  <button id="t-llm">⚡ PROBAR LLM</button>
+  <button id="t-laya">⚡ PROBAR LAYA</button>
+  <button id="b-report">📋 REPORTE</button>
+  <button id="b-settings">⚙ AJUSTES</button>
+  <span class="spacer"></span>
+  <span id="status" class="muted">arrancando…</span>
+</nav>
+
+<main id="grid">
+  <section class="p p-chart">
+    <h2>● PRECIO <span id="sym-tabs"></span><span class="right" id="px">—</span></h2>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section class="p p-laya">
+    <h2>● LAYA · DECISIÓN TIPADA <span class="right muted" id="laya-meta"></span></h2>
+    <div id="laya-cards"></div>
+  </section>
+
+  <section class="p p-risk">
+    <h2>● CAPA DE RIESGO <span class="right" id="kill-state">ARMADO</span></h2>
+    <div id="gauges"></div>
+    <div id="risk-reason" class="muted small"></div>
+  </section>
+
+  <section class="p p-brain">
+    <h2>● CEREBRO // REFLEJO <span class="right muted" id="brain-meta"></span></h2>
+    <canvas id="brain"></canvas>
+  </section>
+
+  <section class="p p-book">
+    <h2>● LIBRO <span class="right muted" id="book-meta"></span></h2>
+    <div id="book"></div>
+  </section>
+
+  <section class="p p-pos">
+    <h2>● POSICIONES</h2>
+    <table><thead><tr><th>SÍMB</th><th>QTY</th><th>MEDIO</th><th>MID</th><th>uPNL</th><th>STOP</th><th>OBJ.</th></tr></thead><tbody id="pos"></tbody></table>
+    <h2 style="margin-top:10px">● EQUITY</h2>
+    <canvas id="equity"></canvas>
+  </section>
+
+  <section class="p p-regime">
+    <h2>● RÉGIMEN (FUENTES PRIMARIAS)</h2>
+    <div id="regime" class="small muted">Pulsa «INVESTIGAR RÉGIMEN».</div>
+  </section>
+
+  <section class="p p-pm">
+    <h2>● POLYMARKET UP/DOWN · HAR + t <span class="right muted" id="pm-meta"></span></h2>
+    <div id="pm-kpis" class="kpis"></div>
+    <canvas id="bt-eq"></canvas>
+    <div id="bt-sum" class="small muted"></div>
+  </section>
+
+  <section class="p p-log">
+    <h2>● BOT LOG <span class="right muted">decisiones · órdenes · riesgo</span></h2>
+    <div id="log"></div>
+  </section>
+
+  <section class="p p-ai">
+    <h2>● REVISIÓN / LLM LOCAL</h2>
+    <div id="ai-out" class="small">—</div>
+  </section>
+</main>
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <h2><span id="m-title">—</span><span class="right"></span><button id="m-close">✕</button></h2>
+    <div id="m-body"></div>
+    <div id="m-foot"></div>
+  </div>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
