@@ -77,12 +77,14 @@ ipcMain.on('cmd', (_e, msg) => {
 
 app.whenReady().then(async () => {
   win = new BrowserWindow({
-    width: 1600, height: 1000, backgroundColor: '#05070a',
+    width: 1600, height: 1000, title: 'PolyBrain // Trading System', backgroundColor: '#05070a',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   // Liberar memoria del renderer cuando la ventana se oculta/minimiza.
   win.on('minimize', () => win.webContents.session.clearCache());
   await win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // La versión se muestra desde el arranque, sin esperar al backend.
+  try { send({ type: 'app_version', version: require('fs').readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim() }); } catch {}
   try {
     venvPython = await bootstrap();
     startBackend(venvPython);

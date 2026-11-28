@@ -275,7 +275,7 @@ function showAI(text) { $('grid').classList.add('show-ai'); $('ai-out').textCont
 // ---------------------------------------------------------------- mensajes
 window.polybrain.onMessage((m) => {
   switch (m.type) {
-    case 'ready': if (m.version) { $('ver').textContent = 'v' + m.version; document.title = `QL-PolyBrain v${m.version}`; } $('mode').textContent = m.settings.mode; $('status').textContent = `listo · ${m.workers} núcleos`; log('backend listo'); break;
+    case 'app_version': case 'ready': if (m.version) { $('ver').textContent = 'v' + m.version; document.title = `PolyBrain // Trading System · v${m.version}`; } if (m.type === 'app_version') break; $('mode').textContent = m.settings.mode; $('status').textContent = `listo · ${m.workers} núcleos`; log('backend listo'); break;
     case 'agent_status': $('status').textContent = m.running ? `agente ON · ${m.symbols.join(',')} · cada ${m.interval}s · LAYA=${m.backend}` : 'agente detenido'; break;
     case 'agent_tick':
       state.tick = m;
