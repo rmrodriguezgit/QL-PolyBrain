@@ -8,38 +8,44 @@
 </head>
 <body>
 <header id="top">
-  <div class="brand"><span class="logo">QL</span><div><b>POLYBRAIN // TRADING SYSTEM</b><small id="ver">v…</small></div></div>
-  <div class="tick" id="tk-eq"><small>EQUITY</small><b>—</b></div>
-  <div class="tick" id="tk-pnl"><small>PNL REAL.</small><b>—</b></div>
-  <div class="tick" id="tk-dd"><small>DRAWDOWN</small><b>—</b></div>
-  <div class="tick" id="tk-lat"><small>LAYA ms</small><b>—</b></div>
-  <div class="tick" id="tk-be"><small>BACKEND</small><b>—</b></div>
-  <div class="tick" id="tk-reg"><small>RÉGIMEN</small><b>—</b></div>
-  <div class="spacer"></div>
+  <div class="brand"><span class="logo">QL</span><div><b>POLYBRAIN <i>//</i> TRADING SYSTEM</b><small id="ver">v…</small></div></div>
+  <div class="ticks">
+    <div class="tick" id="tk-eq"><small>EQUITY</small><b>—</b></div>
+    <div class="tick" id="tk-pnl"><small>PNL</small><b>—</b></div>
+    <div class="tick" id="tk-dd"><small>DD</small><b>—</b></div>
+    <div class="tick" id="tk-reg"><small>RÉGIMEN</small><b>—</b></div>
+    <div class="tick" id="tk-be"><small>LAYA</small><b>—</b></div>
+    <div class="tick" id="tk-lat"><small>ms</small><b>—</b></div>
+  </div>
+  <span id="status" class="status">arrancando…</span>
   <span class="pill" id="mode">PAPER</span>
   <span class="clock" id="clock">--:--:-- CDMX</span>
 </header>
 
 <nav id="bar">
-  <button id="a-start" class="go">▶ AGENTE</button>
-  <button id="a-stop">■ PARAR</button>
-  <button id="kill" class="danger">⏻ KILL SWITCH</button>
-  <button id="rearm">REARMAR</button>
-  <span class="sep"></span>
-  <button id="research">INVESTIGAR RÉGIMEN</button>
-  <button id="review">REVISIÓN NOCTURNA</button>
-  <span class="sep"></span>
-  <button id="pm-start">POLYMARKET ▶</button>
-  <button id="pm-stop">■</button>
-  <button id="bt">BACKTEST</button>
-  <button id="ai">LLM ANALIZA</button>
-  <span class="sep"></span>
-  <button id="t-llm">⚡ PROBAR LLM</button>
-  <button id="t-laya">⚡ PROBAR LAYA</button>
-  <button id="b-report">📋 REPORTE</button>
-  <button id="b-settings">⚙ AJUSTES</button>
+  <div class="grp" data-name="AGENTE">
+    <button id="a-start" class="neon green">▶ INICIAR</button>
+    <button id="a-stop" class="neon gray">■ PARAR</button>
+    <button id="kill" class="neon red">⏻ KILL</button>
+    <button id="rearm" class="neon amber">↺ REARMAR</button>
+  </div>
+  <div class="grp" data-name="POLYMARKET">
+    <button id="pm-start" class="neon blue">▶ INICIAR</button>
+    <button id="pm-stop" class="neon gray">■</button>
+    <button id="bt" class="neon blue">BACKTEST</button>
+  </div>
+  <div class="grp" data-name="ANÁLISIS">
+    <button id="research" class="neon cyan">RÉGIMEN</button>
+    <button id="review" class="neon violet">REVISIÓN</button>
+    <button id="ai" class="neon violet">LLM ANALIZA</button>
+  </div>
   <span class="spacer"></span>
-  <span id="status" class="muted">arrancando…</span>
+  <div class="grp" data-name="SISTEMA">
+    <button id="t-llm" class="neon pink">⚡ LLM</button>
+    <button id="t-laya" class="neon pink">⚡ LAYA</button>
+    <button id="b-report" class="neon yellow">📋 REPORTE</button>
+    <button id="b-settings" class="neon yellow">⚙ AJUSTES</button>
+  </div>
 </nav>
 
 <main id="grid">

@@ -104,3 +104,26 @@ th:first-child, td:first-child { text-align: left; }
 .form input[type=checkbox] { width: auto; }
 .ok { color: var(--up); } .bad { color: var(--down); }
 pre.res { white-space: pre-wrap; font-size: 10.5px; background: #070a0f; border: 1px solid var(--line); padding: 8px; border-radius: 3px; }
+
+/* ---- cabecera y barra simplificadas, botones neón ---- */
+#top { gap: 14px; padding: 6px 12px; }
+.brand b i { color: var(--cyan); font-style: normal; }
+.logo { box-shadow: 0 0 10px rgba(54,163,255,.6); }
+.ticks { display: flex; gap: 16px; padding: 0 12px; border-left: 1px solid var(--line2); border-right: 1px solid var(--line2); }
+.status { flex: 1; color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.clock { text-shadow: 0 0 8px rgba(52,224,232,.55); }
+
+#bar { gap: 10px; padding: 6px 12px; }
+.grp { display: flex; gap: 5px; align-items: center; position: relative; padding: 9px 8px 4px; border: 1px solid var(--line); border-radius: 5px; }
+.grp::before { content: attr(data-name); position: absolute; top: -6px; left: 8px; padding: 0 4px; background: var(--bg); color: var(--muted); font-size: 8.5px; letter-spacing: .14em; }
+
+button.neon { --c: #8aa0b8; background: transparent; color: var(--c); border: 1px solid var(--c); font-weight: 600;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--c) 70%, transparent); transition: all .15s; }
+button.neon:hover { background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: 0 0 12px var(--c), inset 0 0 8px color-mix(in srgb, var(--c) 40%, transparent); }
+button.neon:active { transform: translateY(1px); background: color-mix(in srgb, var(--c) 28%, transparent); }
+.neon.green { --c: #19f59b; } .neon.red { --c: #ff3b5c; } .neon.amber { --c: #ffb020; }
+.neon.blue { --c: #3d9bff; } .neon.cyan { --c: #22f0ff; } .neon.violet { --c: #b06bff; }
+.neon.pink { --c: #ff4fd8; } .neon.yellow { --c: #ffe94a; } .neon.gray { --c: #8aa0b8; }
+#grid { height: calc(100% - 96px); }
