@@ -14,6 +14,8 @@ if [ "$new" != "$old" ]; then
   sed -i '' "s/^version = \"$old\"/version = \"$new\"/" pyproject.toml
   sed -i '' "s/\"version\": \"$old\"/\"version\": \"$new\"/" electron/package.json
 fi
+# la versión va escrita en el HTML: se ve aunque el backend o el IPC no hayan arrancado
+sed -i '' "s|<small id=\"ver\">[^<]*</small>|<small id=\"ver\">v$new</small>|; s|<title>[^<]*</title>|<title>PolyBrain // Trading System · v$new</title>|" electron/renderer/index.html
 git add -A
 git commit -q -m "${1:-chore: auto-commit v$new}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git tag -f "v$new" >/dev/null
